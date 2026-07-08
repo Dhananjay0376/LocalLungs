@@ -206,7 +206,7 @@ export default function MapContainer({
     });
 
     // Dark Matter basemap (CartoDB free tiles)
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
       subdomains: "abcd",
       maxZoom: 20,
@@ -455,13 +455,13 @@ export default function MapContainer({
   }, [selectedHotspot]);
 
   return (
-    <div className="relative w-full h-full rounded-2xl overflow-hidden border border-border-warm bg-void">
+    <div className="relative w-full h-full rounded-2xl overflow-hidden border border-border-warm bg-white">
       {/* MAP MOUNT ELEMENT */}
       <div id="vayu-leaflet-map" ref={mapContainerRef} className="w-full h-full z-0" />
 
       {/* PLACE SEARCH OVERLAY (Top Right) */}
       <div ref={searchRef} className="absolute top-4 right-4 z-10 w-64 md:w-80 font-sans">
-        <div className="relative flex items-center bg-surface/95 backdrop-blur-md border border-border-warm rounded-xl shadow-2xl p-1.5 gap-1">
+        <div className="relative flex items-center bg-white/95 backdrop-blur-md border border-border-warm rounded-2xl shadow-2xl p-1.5 gap-1">
           <Search className="w-4 h-4 text-text-muted ml-2" />
           <input
             type="text"
@@ -507,7 +507,7 @@ export default function MapContainer({
       {/* FLOATING INSTRUMENT OVERLAYS */}
       <div className="absolute top-4 left-4 z-10 flex flex-col gap-2 max-w-[260px] md:max-w-xs">
         {/* APP IDENTITY COMPONENT */}
-        <div className="p-3 bg-surface border border-border-warm rounded-xl backdrop-blur-md shadow-2xl flex items-center gap-2.5">
+          <div className="p-3 bg-white/95 border border-border-warm rounded-2xl backdrop-blur-md shadow-2xl flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center text-accent">
             <Shield className="w-5 h-5 animate-pulse" />
           </div>
@@ -521,7 +521,7 @@ export default function MapContainer({
         </div>
 
         {/* LAYER CONTROLLER / INSTRUMENT TOGGLES */}
-        <div className="p-3 bg-surface border border-border-warm rounded-xl backdrop-blur-md shadow-2xl flex flex-col gap-2.5">
+        <div className="p-3 bg-white/95 border border-border-warm rounded-2xl backdrop-blur-md shadow-2xl flex flex-col gap-2.5">
           <div className="text-[10px] font-sans text-text-muted uppercase tracking-wider font-bold flex items-center gap-1.5 border-b border-border-warm pb-1.5">
             <Layers className="w-3.5 h-3.5" /> Environmental Sensors & Layers
           </div>
@@ -599,7 +599,7 @@ export default function MapContainer({
       </div>
 
       {/* MAP LEGEND (Bottom Left) */}
-      <div className="absolute bottom-4 left-4 z-10 hidden sm:flex flex-col gap-2 p-3 bg-surface border border-border-warm rounded-xl backdrop-blur-md shadow-2xl">
+      <div className="absolute bottom-4 left-4 z-10 hidden sm:flex flex-col gap-2 p-3 bg-white/95 border border-border-warm rounded-2xl backdrop-blur-md shadow-2xl">
         <div className="text-[9px] font-sans text-text-muted uppercase tracking-wider font-bold pb-1 border-b border-border-warm mb-1">
           Hotspot Signal Palettes
         </div>
@@ -620,7 +620,7 @@ export default function MapContainer({
       </div>
 
       {/* QUICK STATUS DISPLAY */}
-      <div className="absolute bottom-4 right-14 z-10 hidden md:flex items-center gap-1.5 px-3 py-1.5 bg-surface/90 border border-border-warm rounded-xl backdrop-blur-md shadow-xl text-[10px] font-mono text-text-muted">
+      <div className="absolute bottom-4 right-14 z-10 hidden md:flex items-center gap-1.5 px-3 py-1.5 bg-white/90 border border-border-warm rounded-2xl backdrop-blur-md shadow-xl text-[10px] font-mono text-text-muted">
         <Crosshair className="w-3 h-3 text-accent" /> Center:
         <span className="text-text-primary">28.560°N, 77.300°E</span>
       </div>
@@ -628,7 +628,7 @@ export default function MapContainer({
       {/* Real Empty State overlay on the Map when there are no hotspots */}
       {hotspots.length === 0 && (
         <div className="absolute inset-0 z-10 flex items-center justify-center p-6 bg-void/50 backdrop-blur-sm pointer-events-none">
-          <div className="bg-surface/95 border border-border-warm p-6 rounded-2xl max-w-sm text-center space-y-4 shadow-2xl pointer-events-auto">
+          <div className="bg-white/95 border border-border-warm p-6 rounded-3xl max-w-sm text-center space-y-4 shadow-2xl pointer-events-auto">
             <div className="w-12 h-12 bg-green-500/10 border border-green-500/20 rounded-xl flex items-center justify-center text-green-400 mx-auto">
               <Shield className="w-6 h-6 animate-pulse" />
             </div>

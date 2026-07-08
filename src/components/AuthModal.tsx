@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { 
   signInWithEmailAndPassword, 
   createUserWithEmailAndPassword, 
@@ -17,19 +17,28 @@ import { X, Mail, Lock, User, Phone, Shield, Sparkles } from "lucide-react";
 
 interface AuthModalProps {
   isOpen: boolean;
+  initialRole?: "citizen" | "municipal_official";
   onClose: () => void;
   onSuccess: (user: any) => void;
 }
 
-export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
+export default function AuthModal({ isOpen, initialRole = "citizen", onClose, onSuccess }: AuthModalProps) {
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [phone, setPhone] = useState("");
-  const [role, setRole] = useState<"citizen" | "municipal_official">("citizen");
+  const [role, setRole] = useState<"citizen" | "municipal_official">(initialRole);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setRole(initialRole);
+      setError(null);
+      setIsLoading(false);
+    }
+  }, [isOpen, initialRole]);
 
   if (!isOpen) return null;
 
@@ -119,14 +128,14 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-void/80 backdrop-blur-md">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/20 backdrop-blur-md">
       {/* Modal Container */}
-      <div className="w-full max-w-md bg-surface border border-border-warm rounded-2xl shadow-2xl overflow-hidden relative transition-all duration-300">
+      <div className="w-full max-w-md bg-white border border-border-warm rounded-[28px] shadow-[0_24px_80px_rgba(15,23,42,0.16)] overflow-hidden relative transition-all duration-300">
         
         {/* Close button */}
         <button 
           onClick={onClose}
-          className="absolute top-4 right-4 p-1 rounded-lg text-text-muted hover:text-text-primary hover:bg-surface-raised transition-all"
+          className="absolute top-4 right-4 p-1.5 rounded-full text-text-muted hover:text-text-primary hover:bg-slate-100 transition-all"
         >
           <X className="w-5 h-5" />
         </button>
@@ -163,7 +172,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
                       placeholder="e.g. Aarav Sharma"
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2.5 bg-void border border-border-warm/75 rounded-xl text-sm focus:outline-none focus:border-accent text-text-primary transition-all placeholder:text-text-muted/60"
+                      className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-border-warm/75 rounded-2xl text-sm focus:outline-none focus:border-accent text-text-primary transition-all placeholder:text-text-muted/60"
                     />
                   </div>
                 </div>
@@ -178,7 +187,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
                       placeholder="e.g. +91 98765 43210"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2.5 bg-void border border-border-warm/75 rounded-xl text-sm focus:outline-none focus:border-accent text-text-primary transition-all placeholder:text-text-muted/60"
+                      className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-border-warm/75 rounded-2xl text-sm focus:outline-none focus:border-accent text-text-primary transition-all placeholder:text-text-muted/60"
                     />
                   </div>
                 </div>
@@ -186,13 +195,13 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
                 {/* Role Switcher */}
                 <div className="space-y-1.5">
                   <label className="text-[10px] uppercase font-bold tracking-wider text-text-muted font-mono">Network Persona</label>
-                  <div className="grid grid-cols-2 gap-2 bg-void p-1 rounded-xl border border-border-warm">
+                  <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-full border border-border-warm">
                     <button
                       type="button"
                       onClick={() => setRole("citizen")}
                       className={`py-2 rounded-lg text-xs font-semibold transition-all ${
                         role === "citizen"
-                          ? "bg-accent/15 text-accent border border-accent/20"
+                          ? "bg-white text-accent border border-accent/20 shadow-sm"
                           : "text-text-muted hover:text-text-primary"
                       }`}
                     >
@@ -203,7 +212,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
                       onClick={() => setRole("municipal_official")}
                       className={`py-2 rounded-lg text-xs font-semibold transition-all ${
                         role === "municipal_official"
-                          ? "bg-red-950/30 text-red-400 border border-red-500/20"
+                          ? "bg-white text-rose-500 border border-rose-200 shadow-sm"
                           : "text-text-muted hover:text-text-primary"
                       }`}
                     >
@@ -225,7 +234,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
                   placeholder="name@agency.gov / citizen@domain.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-void border border-border-warm/75 rounded-xl text-sm focus:outline-none focus:border-accent text-text-primary transition-all placeholder:text-text-muted/60"
+                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-border-warm/75 rounded-2xl text-sm focus:outline-none focus:border-accent text-text-primary transition-all placeholder:text-text-muted/60"
                 />
               </div>
             </div>
@@ -241,7 +250,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-void border border-border-warm/75 rounded-xl text-sm focus:outline-none focus:border-accent text-text-primary transition-all placeholder:text-text-muted/60"
+                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-border-warm/75 rounded-2xl text-sm focus:outline-none focus:border-accent text-text-primary transition-all placeholder:text-text-muted/60"
                 />
               </div>
             </div>
@@ -250,7 +259,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 bg-accent text-void font-bold text-xs uppercase tracking-wider rounded-xl transition-all hover:bg-accent-hover active:scale-95 shadow-md flex items-center justify-center gap-2 mt-4"
+              className="w-full py-3 bg-accent text-white font-bold text-xs uppercase tracking-wider rounded-2xl transition-all hover:brightness-110 active:scale-[0.99] shadow-lg shadow-accent/15 flex items-center justify-center gap-2 mt-4"
             >
               {isLoading ? (
                 <div className="w-4 h-4 border-2 border-void border-t-transparent rounded-full animate-spin" />
@@ -266,7 +275,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
           {/* Divider */}
           <div className="relative flex items-center justify-center">
             <div className="border-t border-border-warm w-full" />
-            <span className="bg-surface px-3 text-[9px] uppercase tracking-widest text-text-muted font-mono absolute">OR</span>
+            <span className="bg-white px-3 text-[9px] uppercase tracking-widest text-text-muted font-mono absolute">OR</span>
           </div>
 
           {/* Google Sign-in */}
@@ -274,7 +283,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
             type="button"
             onClick={handleGoogleAuth}
             disabled={isLoading}
-            className="w-full py-3 bg-void border border-border-warm hover:bg-surface-raised text-text-primary rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2"
+            className="w-full py-3 bg-slate-50 border border-border-warm hover:bg-slate-100 text-text-primary rounded-2xl text-xs font-semibold transition-all flex items-center justify-center gap-2"
           >
             {/* Google Icon */}
             <svg className="w-4 h-4 mr-1" viewBox="0 0 24 24">
@@ -313,7 +322,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
               });
               onClose();
             }}
-            className="w-full py-2.5 bg-accent/15 border border-accent/30 hover:bg-accent/25 text-accent rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5"
+            className="w-full py-2.5 bg-accent/10 border border-accent/20 hover:bg-accent/15 text-accent rounded-2xl text-xs font-bold transition-all flex items-center justify-center gap-1.5"
           >
             <span>Access via Demo Account (Dhananjay Narula)</span>
           </button>

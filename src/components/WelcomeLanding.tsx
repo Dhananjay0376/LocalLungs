@@ -3,271 +3,158 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from "react";
-import { Radio, Users, ShieldAlert, ChevronRight, User, Phone, MapPin, ArrowLeft } from "lucide-react";
+import { Radio, Users, ShieldAlert, ChevronRight, Sparkles, BadgeCheck, Leaf, Mail, Shield } from "lucide-react";
 
 interface WelcomeLandingProps {
-  onSignIn: (user: any, experience: "citizen" | "municipal") => void;
+  onOpenAuth: (role: "citizen" | "municipal_official") => void;
 }
 
-const DELHI_NEIGHBORHOODS = [
-  "North Delhi",
-  "Noida Sector 52",
-  "Okhla Industrial Area III",
-  "Lajpat Nagar",
-  "Noida Sector 62",
-  "Anand Vihar",
-  "Southeast Delhi",
-  "East Delhi"
-];
-
-export default function WelcomeLanding({ onSignIn }: WelcomeLandingProps) {
-  const [role, setRole] = useState<"select" | "citizen_form" | "municipal_form">("select");
-  
-  // Citizen form state
-  const [citizenName, setCitizenName] = useState("");
-  const [citizenPhone, setCitizenPhone] = useState("");
-  const [citizenZone, setCitizenZone] = useState(DELHI_NEIGHBORHOODS[0]);
-
-  // Municipal form state
-  const [muniName, setMuniName] = useState("Dr. Sandeep Kumar");
-  const [muniCode, setMuniCode] = useState("MUNI-DELHI-992");
-
-  const handleCitizenSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!citizenName.trim()) return;
-    
-    const citizenUser = {
-      uid: "citizen_" + Math.random().toString(36).substr(2, 9),
-      role: "citizen",
-      displayName: citizenName,
-      phone: citizenPhone || "+91 99999 99999",
-      trustScore: 85,
-      subscribedZones: [citizenZone],
-    };
-    onSignIn(citizenUser, "citizen");
-  };
-
-  const handleMunicipalSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const officialUser = {
-      uid: "official_" + Math.random().toString(36).substr(2, 9),
-      role: "municipal_official",
-      displayName: muniName || "Dr. Sandeep Kumar",
-      phone: "+91 98765 43210",
-      trustScore: 100,
-      subscribedZones: ["North Delhi", "Southeast Delhi", "East Delhi"],
-    };
-    onSignIn(officialUser, "municipal");
-  };
-
+export default function WelcomeLanding({ onOpenAuth }: WelcomeLandingProps) {
   return (
-    <div className="min-h-screen w-screen bg-void flex flex-col items-center justify-center p-4 relative overflow-hidden font-sans text-text-primary">
-      {/* Background ambient light effects */}
-      <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-accent/5 blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-[400px] h-[400px] rounded-full bg-red-500/5 blur-[100px] pointer-events-none" />
+    <div className="min-h-screen w-screen app-shell flex items-center justify-center p-4 relative overflow-hidden text-text-primary">
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-12 left-12 w-72 h-72 rounded-full bg-teal-400/15 blur-3xl" />
+        <div className="absolute top-1/4 right-8 w-80 h-80 rounded-full bg-sky-400/10 blur-3xl" />
+        <div className="absolute bottom-0 left-1/3 w-[32rem] h-[32rem] rounded-full bg-emerald-400/10 blur-3xl" />
+      </div>
 
-      {/* Main Container */}
-      <div className="w-full max-w-lg bg-surface/40 backdrop-blur-xl border border-border-warm/60 rounded-3xl p-6 md:p-8 shadow-2xl relative z-10 transition-all duration-500">
-        
-        {/* Brand Header */}
-        <div className="flex flex-col items-center text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-accent/15 border border-accent/30 flex items-center justify-center text-accent mb-4 shadow-lg shadow-accent/5">
-            <Radio className="w-8 h-8 animate-pulse" />
+      <div className="relative z-10 w-full max-w-6xl grid lg:grid-cols-[1.1fr_0.9fr] gap-6 items-stretch">
+        <section className="rounded-[32px] border border-border-warm bg-surface/90 backdrop-blur-xl shadow-[0_24px_80px_rgba(15,23,42,0.10)] p-8 md:p-10 overflow-hidden relative">
+          <div className="absolute inset-0 bg-gradient-to-br from-white/30 via-transparent to-transparent pointer-events-none" />
+          <div className="relative space-y-8">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-raised/80 border border-border-warm text-[11px] font-semibold text-text-muted shadow-sm w-fit">
+              <Leaf className="w-3.5 h-3.5 text-accent" />
+              Clean-air intelligence for citizens and city teams
+            </div>
+
+            <div className="space-y-5 max-w-2xl">
+              <div className="flex items-center gap-3">
+                <div className="w-14 h-14 rounded-2xl bg-accent/10 border border-accent/15 flex items-center justify-center text-accent shadow-sm">
+                  <Radio className="w-7 h-7" />
+                </div>
+                <div>
+                  <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight">LocalLungs</h1>
+                  <p className="text-sm md:text-base text-text-muted mt-1 max-w-xl leading-relaxed">
+                    A clearer, calmer way to track air-quality issues, citizen reports, and municipal response in one elegant view.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid md:grid-cols-3 gap-3">
+                <div className="rounded-2xl bg-surface-raised/85 border border-border-warm p-4 shadow-sm">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted">Citizen-first</div>
+                  <p className="mt-2 text-sm text-text-primary leading-relaxed">
+                    Report issues, follow hotspots, and get alerts without a cluttered console feel.
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-surface-raised/85 border border-border-warm p-4 shadow-sm">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted">Operational clarity</div>
+                  <p className="mt-2 text-sm text-text-primary leading-relaxed">
+                    Municipal users get a cleaner command workspace with clearer spacing and hierarchy.
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-surface-raised/85 border border-border-warm p-4 shadow-sm">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-text-muted">Trustworthy</div>
+                  <p className="mt-2 text-sm text-text-primary leading-relaxed">
+                    Softer colors, stronger typography, and subtle motion make the experience feel more professional.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="rounded-3xl border border-border-warm bg-surface-raised/90 p-5 hover:shadow-md transition-shadow">
+                <div className="w-11 h-11 rounded-2xl bg-teal-50 border border-teal-100 flex items-center justify-center text-accent">
+                  <Users className="w-5 h-5" />
+                </div>
+                <h2 className="mt-4 text-xl font-bold">Citizen Portal</h2>
+                <p className="mt-2 text-sm leading-relaxed text-text-muted">
+                  Sign in with email/password or Google to access your citizen dashboard, reports, and alerts.
+                </p>
+              </div>
+              <div className="rounded-3xl border border-border-warm bg-surface-raised/90 p-5 hover:shadow-md transition-shadow">
+                <div className="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500">
+                  <ShieldAlert className="w-5 h-5" />
+                </div>
+                <h2 className="mt-4 text-xl font-bold">Municipal Dashboard</h2>
+                <p className="mt-2 text-sm leading-relaxed text-text-muted">
+                  Sign in to inspect telemetry, coordinate dispatches, and manage escalations.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-3 text-xs text-text-muted">
+              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-raised/85 border border-border-warm">
+                <BadgeCheck className="w-3.5 h-3.5 text-accent" />
+                Polished typography
+              </span>
+              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-raised/85 border border-border-warm">
+                <Sparkles className="w-3.5 h-3.5 text-sky-500" />
+                Softer spacing system
+              </span>
+              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-raised/85 border border-border-warm">
+                <Leaf className="w-3.5 h-3.5 text-emerald-500" />
+                Warm cream palette
+              </span>
+            </div>
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-text-primary flex items-center gap-2">
-            LocalLungs
-            <span className="text-[10px] font-mono font-medium bg-border-warm text-text-muted px-2 py-0.5 rounded tracking-widest uppercase align-middle">
-              v1.1 Core
-            </span>
-          </h1>
-          <p className="text-xs text-text-muted mt-2 max-w-sm leading-relaxed">
-            "Pollution hides in the gaps between sensors. LocalLungs finds it first."
-          </p>
-        </div>
+        </section>
 
-        {/* STEP 1: SELECT ROLE */}
-        {role === "select" && (
-          <div className="space-y-4 animate-fade-in">
-            <h2 className="text-sm font-bold text-text-muted uppercase tracking-wider text-center mb-6">
-              Select Your Access Portal
-            </h2>
+        <section className="rounded-[32px] border border-border-warm bg-surface-raised/95 backdrop-blur-xl shadow-[0_24px_80px_rgba(15,23,42,0.10)] p-6 md:p-8 flex flex-col justify-center">
+          <div className="space-y-5 animate-fade-in">
+            <div>
+              <h2 className="text-xl font-bold tracking-tight">Choose your access path</h2>
+              <p className="text-sm text-text-muted mt-1">
+                We’ll take you to the Firebase sign-in flow for your selected experience.
+              </p>
+            </div>
 
-            <div className="grid grid-cols-1 gap-4">
-              {/* Citizen Option */}
+            <div className="space-y-3">
               <button
-                onClick={() => setRole("citizen_form")}
-                className="group flex items-start gap-4 p-5 bg-surface/50 hover:bg-surface-raised border border-border-warm hover:border-accent/30 rounded-2xl transition-all duration-300 text-left cursor-pointer shadow-lg"
+                onClick={() => onOpenAuth("citizen")}
+                className="w-full group flex items-center gap-4 p-4 rounded-2xl border border-border-warm bg-surface/70 hover:bg-surface-raised hover:border-accent/20 transition-all text-left"
               >
-                <div className="w-12 h-12 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center text-accent shrink-0 group-hover:scale-105 transition-transform duration-300">
+                <div className="w-12 h-12 rounded-2xl bg-accent/10 border border-accent/15 flex items-center justify-center text-accent shrink-0">
                   <Users className="w-6 h-6" />
                 </div>
                 <div className="flex-1">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-bold text-text-primary text-base group-hover:text-accent transition-colors">
-                      Citizen Portal
-                    </h3>
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="font-semibold text-lg">Citizen Portal</h3>
                     <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-accent group-hover:translate-x-1 transition-all" />
                   </div>
-                  <p className="text-xs text-text-muted mt-1 leading-relaxed">
-                    Report local air pollution issues, check community-sourced hotspots, and subscribe to safety alerts.
+                  <p className="text-sm text-text-muted mt-1 leading-relaxed">
+                    Sign in with email/password or Google to access your citizen dashboard, reports, and alerts.
                   </p>
                 </div>
               </button>
 
-              {/* Command Center Option */}
               <button
-                onClick={() => setRole("municipal_form")}
-                className="group flex items-start gap-4 p-5 bg-surface/50 hover:bg-surface-raised border border-border-warm hover:border-red-500/20 rounded-2xl transition-all duration-300 text-left cursor-pointer shadow-lg"
+                onClick={() => onOpenAuth("municipal_official")}
+                className="w-full group flex items-center gap-4 p-4 rounded-2xl border border-border-warm bg-surface/70 hover:bg-surface-raised hover:border-rose-200 transition-all text-left"
               >
-                <div className="w-12 h-12 rounded-xl bg-red-400/10 border border-red-500/20 flex items-center justify-center text-red-400 shrink-0 group-hover:scale-105 transition-transform duration-300">
+                <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500 shrink-0">
                   <ShieldAlert className="w-6 h-6" />
                 </div>
                 <div className="flex-1">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-bold text-text-primary text-base group-hover:text-red-400 transition-colors">
-                      Command Center
-                    </h3>
-                    <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-red-400 group-hover:translate-x-1 transition-all" />
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="font-semibold text-lg">Municipal Dashboard</h3>
+                    <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-rose-500 group-hover:translate-x-1 transition-all" />
                   </div>
-                  <p className="text-xs text-text-muted mt-1 leading-relaxed">
-                    For municipal officials and inspectors. Review reports, manage environmental telemetry, and issue alerts.
+                  <p className="text-sm text-text-muted mt-1 leading-relaxed">
+                    Sign in to inspect telemetry, coordinate dispatches, and manage escalations.
                   </p>
                 </div>
               </button>
             </div>
+
+            <div className="rounded-2xl border border-border-warm bg-emerald-50/60 p-4 flex items-start gap-3">
+              <Mail className="w-4 h-4 text-accent mt-0.5" />
+              <p className="text-sm text-text-muted leading-relaxed">
+                The actual login happens in Firebase Auth, so email/password and Google sign-in are both handled securely from there.
+              </p>
+            </div>
           </div>
-        )}
-
-        {/* STEP 2A: CITIZEN DETAILS FORM */}
-        {role === "citizen_form" && (
-          <form onSubmit={handleCitizenSubmit} className="space-y-5 animate-fade-in">
-            <div className="flex items-center gap-2 mb-2">
-              <button
-                type="button"
-                onClick={() => setRole("select")}
-                className="p-1.5 rounded-lg bg-surface-raised border border-border-warm text-text-muted hover:text-text-primary transition-colors"
-              >
-                <ArrowLeft className="w-4 h-4" />
-              </button>
-              <h2 className="text-base font-bold text-text-primary">Citizen Registration</h2>
-            </div>
-
-            <div className="space-y-4">
-              {/* Full Name */}
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-mono text-text-muted uppercase tracking-wider flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5" /> Full Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Enter your name"
-                  value={citizenName}
-                  onChange={(e) => setCitizenName(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-void border border-border-warm focus:border-accent text-sm text-text-primary outline-none transition-colors"
-                />
-              </div>
-
-              {/* Phone Number */}
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-mono text-text-muted uppercase tracking-wider flex items-center gap-1.5">
-                  <Phone className="w-3.5 h-3.5" /> Phone Number (Optional)
-                </label>
-                <input
-                  type="tel"
-                  placeholder="+91 XXXXX XXXXX"
-                  value={citizenPhone}
-                  onChange={(e) => setCitizenPhone(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-void border border-border-warm focus:border-accent text-sm text-text-primary outline-none transition-colors"
-                />
-              </div>
-
-              {/* Primary Zone */}
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-mono text-text-muted uppercase tracking-wider flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5" /> Primary Neighborhood Zone
-                </label>
-                <select
-                  value={citizenZone}
-                  onChange={(e) => setCitizenZone(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-void border border-border-warm focus:border-accent text-sm text-text-primary outline-none transition-colors cursor-pointer"
-                >
-                  {DELHI_NEIGHBORHOODS.map((zone) => (
-                    <option key={zone} value={zone} className="bg-void text-text-primary">
-                      {zone}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              className="w-full py-3 mt-2 bg-accent hover:brightness-110 text-void font-bold text-sm rounded-xl uppercase tracking-wider transition-all shadow-lg shadow-accent/10 flex items-center justify-center gap-2"
-            >
-              <span>Enter Public Portal</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </form>
-        )}
-
-        {/* STEP 2B: MUNICIPAL CREDENTIALS FORM */}
-        {role === "municipal_form" && (
-          <form onSubmit={handleMunicipalSubmit} className="space-y-5 animate-fade-in">
-            <div className="flex items-center gap-2 mb-2">
-              <button
-                type="button"
-                onClick={() => setRole("select")}
-                className="p-1.5 rounded-lg bg-surface-raised border border-border-warm text-text-muted hover:text-text-primary transition-colors"
-              >
-                <ArrowLeft className="w-4 h-4" />
-              </button>
-              <h2 className="text-base font-bold text-text-primary">Command Center Authentication</h2>
-            </div>
-
-            <div className="space-y-4">
-              {/* Official Name */}
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-mono text-text-muted uppercase tracking-wider flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5" /> Official Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Dr. Sandeep Kumar"
-                  value={muniName}
-                  onChange={(e) => setMuniName(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-void border border-border-warm focus:border-red-500/40 text-sm text-text-primary outline-none transition-colors"
-                />
-              </div>
-
-              {/* Duty Station Code */}
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-mono text-text-muted uppercase tracking-wider flex items-center gap-1.5">
-                  <ShieldAlert className="w-3.5 h-3.5" /> Officer Badge/Duty Code
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="MUNI-DELHI-992"
-                  value={muniCode}
-                  onChange={(e) => setMuniCode(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-void border border-border-warm focus:border-red-500/40 text-sm text-text-primary outline-none transition-colors"
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              className="w-full py-3 mt-2 bg-red-500 hover:brightness-110 text-white font-bold text-sm rounded-xl uppercase tracking-wider transition-all shadow-lg shadow-red-500/10 flex items-center justify-center gap-2"
-            >
-              <span>Access Command Center</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </form>
-        )}
-
+        </section>
       </div>
     </div>
   );

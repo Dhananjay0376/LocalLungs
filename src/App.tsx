@@ -43,6 +43,7 @@ export default function App() {
   const [isSessionStarted, setIsSessionStarted] = useState(false);
   const [citizenViewMode, setCitizenViewMode] = useState<"map" | "portal">("map");
   const [isMainMenuOpen, setIsMainMenuOpen] = useState(false);
+  const [authRole, setAuthRole] = useState<"citizen" | "municipal_official">("citizen");
 
   // Selected Hotspot from Map or List
   const [selectedHotspot, setSelectedHotspot] = useState<Hotspot | null>(null);
@@ -149,40 +150,55 @@ export default function App() {
 
   if (!isSessionStarted) {
     return (
-      <WelcomeLanding
-        onSignIn={(user, experience) => {
-          setCurrentUser(user);
-          setActiveExperience(experience);
-          setIsSessionStarted(true);
-        }}
-      />
+      <>
+        <WelcomeLanding
+          onOpenAuth={(role) => {
+            setAuthRole(role);
+            setIsAuthModalOpen(true);
+          }}
+        />
+        <AuthModal 
+          isOpen={isAuthModalOpen}
+          initialRole={authRole}
+          onClose={() => setIsAuthModalOpen(false)}
+          onSuccess={(profile) => {
+            setCurrentUser(profile);
+            if (profile.role === "municipal_official") {
+              setActiveExperience("municipal");
+            } else {
+              setActiveExperience("citizen");
+            }
+            setIsSessionStarted(true);
+          }}
+        />
+      </>
     );
   }
 
   return (
-    <div className="flex flex-col h-screen w-screen bg-void text-text-primary overflow-hidden font-sans">
+    <div className="flex flex-col h-screen w-screen app-shell text-text-primary overflow-hidden font-sans">
       
       {/* TOP INSTRUMENT CONTROL RAIL (Unified Header) */}
-      <header className="px-4 py-3 bg-surface border-b border-border-warm flex flex-col md:flex-row items-center justify-between gap-3 shrink-0 z-20 shadow-xl">
+      <header className="px-4 py-3 bg-white/85 backdrop-blur-xl border-b border-border-warm flex flex-col md:flex-row items-center justify-between gap-3 shrink-0 z-20 shadow-[0_12px_40px_rgba(15,23,42,0.08)]">
         <div className="flex items-center gap-3 w-full md:w-auto">
           {activeExperience === "citizen" && (
             <div className="relative">
               <button
                 id="main-menu-btn"
                 onClick={() => setIsMainMenuOpen(!isMainMenuOpen)}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-raised border border-border-warm rounded-lg text-xs font-semibold hover:text-accent transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-2 bg-white border border-border-warm rounded-full text-xs font-semibold hover:text-accent transition-all cursor-pointer shadow-sm"
               >
-                <span>☰ Main Menu</span>
+                <span>Main Menu</span>
               </button>
               
               {isMainMenuOpen && (
-                <div className="absolute left-0 mt-2 w-48 rounded-xl bg-surface border border-border-warm shadow-2xl z-50 p-2 space-y-1">
+                <div className="absolute left-0 mt-2 w-52 rounded-2xl bg-white border border-border-warm shadow-2xl z-50 p-2 space-y-1">
                   <button
                     onClick={() => {
                       setCitizenViewMode("map");
                       setIsMainMenuOpen(false);
                     }}
-                    className={`w-full flex items-center gap-2 px-3 py-2 text-left text-xs rounded-lg transition-colors font-medium ${
+                    className={`w-full flex items-center gap-2 px-3 py-2.5 text-left text-xs rounded-xl transition-colors font-medium ${
                       citizenViewMode === "map"
                         ? "bg-accent/10 text-accent border border-accent/20"
                         : "text-text-muted hover:bg-surface-raised hover:text-text-primary border border-transparent"
@@ -195,7 +211,7 @@ export default function App() {
                       setCitizenViewMode("portal");
                       setIsMainMenuOpen(false);
                     }}
-                    className={`w-full flex items-center gap-2 px-3 py-2 text-left text-xs rounded-lg transition-colors font-medium ${
+                    className={`w-full flex items-center gap-2 px-3 py-2.5 text-left text-xs rounded-xl transition-colors font-medium ${
                       citizenViewMode === "portal"
                         ? "bg-accent/10 text-accent border border-accent/20"
                         : "text-text-muted hover:bg-surface-raised hover:text-text-primary border border-transparent"
@@ -213,18 +229,18 @@ export default function App() {
           <div>
             <h1 className="text-base font-bold text-text-primary tracking-tight flex items-center gap-2">
               LocalLungs
-              <span className="text-[9px] font-mono font-medium bg-border-warm text-text-muted px-1.5 py-0.5 rounded tracking-widest uppercase">
-                v1.1 Core
+              <span className="text-[9px] font-mono font-medium bg-accent/10 text-accent px-1.5 py-0.5 rounded-full tracking-widest uppercase">
+                v1.2
               </span>
             </h1>
             <p className="text-[10px] text-text-muted hidden sm:block italic font-medium">
-              "Pollution hides in the gaps between sensors. LocalLungs finds it first."
+              Cleaner visibility for air-quality intelligence.
             </p>
           </div>
         </div>
 
         {/* EXPERIENCE SWITCHER (Toggles Citizen vs. Municipal Views) */}
-        <div className="flex items-center gap-2 bg-void p-1 rounded-xl border border-border-warm/80">
+        <div className="flex items-center gap-2 bg-slate-100/80 p-1 rounded-full border border-border-warm/80 shadow-sm">
           {/* Citizen Toggle */}
           <button
             id="toggle-citizen-view"
@@ -235,9 +251,9 @@ export default function App() {
                 setCurrentUser(null);
               }
             }}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold transition-all ${
               activeExperience === "citizen"
-                ? "bg-surface-raised text-accent border border-accent/20 shadow"
+                ? "bg-white text-accent border border-accent/20 shadow-sm"
                 : "text-text-muted hover:text-text-primary"
             }`}
           >
@@ -255,9 +271,9 @@ export default function App() {
                 handleLogin("municipal_official");
               }
             }}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold transition-all ${
               activeExperience === "municipal"
-                ? "bg-surface-raised text-red-400 border border-red-500/20 shadow"
+                ? "bg-white text-rose-500 border border-rose-200 shadow-sm"
                 : "text-text-muted hover:text-text-primary"
             }`}
           >
@@ -274,7 +290,7 @@ export default function App() {
             </span>
           ) : (
             <span className="text-[10px] flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5 text-green-400" /> Ground Data Synchronized
+              <Sparkles className="w-3.5 h-3.5 text-emerald-600" /> Ground data synchronized
             </span>
           )}
           <button
@@ -289,7 +305,7 @@ export default function App() {
                 setIsLoading(false);
               }
             }}
-            className="flex items-center gap-1 px-2 py-1 bg-accent/10 hover:bg-accent/20 border border-accent/25 text-accent rounded text-[10px] font-mono font-medium transition-all"
+            className="flex items-center gap-1 px-2 py-1.5 bg-accent/10 hover:bg-accent/15 border border-accent/20 text-accent rounded-full text-[10px] font-mono font-medium transition-all"
             title="Reset to Signature Delhi NCR Dataset"
           >
             <Sparkles className="w-3 h-3" />
@@ -297,7 +313,7 @@ export default function App() {
           </button>
           <button
             onClick={refreshAllData}
-            className="p-1 hover:bg-surface-raised border border-border-warm/50 rounded text-text-muted hover:text-text-primary transition-all"
+            className="p-1.5 hover:bg-white border border-border-warm/50 rounded-full text-text-muted hover:text-text-primary transition-all shadow-sm"
             title="Manual Telemetry Recalculation"
           >
             <RefreshCw className="w-3.5 h-3.5" />
@@ -324,7 +340,7 @@ export default function App() {
             <div className="flex gap-3 w-full">
               <button
                 onClick={() => refreshAllData()}
-                className="flex-1 py-2.5 bg-surface hover:bg-surface-raised border border-border-warm text-text-primary font-bold text-xs rounded-xl uppercase tracking-widest transition-all"
+                className="flex-1 py-2.5 bg-white hover:bg-slate-50 border border-border-warm text-text-primary font-bold text-xs rounded-xl uppercase tracking-widest transition-all shadow-sm"
               >
                 Retry Link
               </button>
@@ -432,6 +448,7 @@ export default function App() {
 
       <AuthModal 
         isOpen={isAuthModalOpen}
+        initialRole={authRole}
         onClose={() => setIsAuthModalOpen(false)}
         onSuccess={(profile) => {
           setCurrentUser(profile);
@@ -440,6 +457,7 @@ export default function App() {
           } else {
             setActiveExperience("citizen");
           }
+          setIsSessionStarted(true);
         }}
       />
     </div>

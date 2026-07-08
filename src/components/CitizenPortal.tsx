@@ -463,7 +463,7 @@ export default function CitizenPortal({
   }, [showLiveNearbyMap, gpsCoordinates, fallbackLocation, hotspots]);
 
   return (
-    <div className="flex flex-col h-full bg-void font-sans select-none overflow-hidden">
+    <div className="flex flex-col h-full bg-void font-sans select-text overflow-hidden">
       
       {/* PUBLIC PORTAL BRAND TAB HEADER */}
       <div className="p-4 border-b border-border-warm bg-surface/90 backdrop-blur-md flex items-center justify-between z-10 shrink-0">
@@ -496,10 +496,10 @@ export default function CitizenPortal({
           <button
             id="login-button-citizen"
             onClick={() => onLogin("citizen")}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-accent/10 border border-accent/20 hover:bg-accent/25 text-accent font-semibold text-xs rounded-lg transition-all shadow-md"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-accent/10 border border-accent/20 hover:bg-accent/25 text-accent font-semibold text-xs rounded-full transition-all shadow-md"
           >
             <User className="w-3.5 h-3.5" />
-            <span>Connect Portal</span>
+            <span>Sign in with Firebase</span>
           </button>
         )}
       </div>
@@ -801,9 +801,9 @@ export default function CitizenPortal({
                 <button
                   id="report-login-btn"
                   onClick={() => onLogin("citizen")}
-                  className="w-full py-2.5 bg-accent hover:brightness-110 text-void font-bold text-xs rounded-xl uppercase tracking-widest transition-all"
+                  className="w-full py-2.5 bg-accent hover:brightness-110 text-white font-bold text-xs rounded-xl uppercase tracking-widest transition-all"
                 >
-                  Connect Portal Account
+                  Connect Firebase Account
                 </button>
               </div>
             ) : (
@@ -1225,9 +1225,9 @@ export default function CitizenPortal({
                 <button
                   id="submissions-login-btn"
                   onClick={() => onLogin("citizen")}
-                  className="w-full py-2.5 bg-accent hover:brightness-110 text-void font-bold text-xs rounded-xl uppercase tracking-widest transition-all"
+                  className="w-full py-2.5 bg-accent hover:brightness-110 text-white font-bold text-xs rounded-xl uppercase tracking-widest transition-all"
                 >
-                  Connect Portal Account
+                  Connect Firebase Account
                 </button>
               </div>
             ) : (
@@ -1343,9 +1343,9 @@ export default function CitizenPortal({
                 <button
                   id="alerts-login-btn"
                   onClick={() => onLogin("citizen")}
-                  className="w-full py-2.5 bg-accent hover:brightness-110 text-void font-bold text-xs rounded-xl uppercase tracking-widest transition-all"
+                  className="w-full py-2.5 bg-accent hover:brightness-110 text-white font-bold text-xs rounded-xl uppercase tracking-widest transition-all"
                 >
-                  Connect Portal Account
+                  Connect Firebase Account
                 </button>
               </div>
             ) : (

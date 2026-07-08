@@ -144,6 +144,14 @@ initializeLocalStorage();
 export const DbService = {
   // Check if we are connected or if we should fallback
   async checkConnectionAndSeed() {
+    // If no Firebase Auth user is active (e.g. demo mode), skip Firestore entirely.
+    // Use local mock data so the demo experience is instant and permission-error free.
+    if (!auth.currentUser) {
+      console.log("No Firebase Auth user detected. Running in demo mode with local mock data.");
+      useLocalStorageFallback = true;
+      return;
+    }
+
     try {
       // Perform a fast server-side fetch to verify actual connectivity to Firestore backend.
       // If we are completely offline or firestore is unreachable, this throws instantly.
@@ -191,7 +199,8 @@ export const DbService = {
 
   // USERS
   async getUserProfile(uid: string): Promise<UserProfile | null> {
-    if (useLocalStorageFallback) {
+    // Always serve from local mock data for the demo user or when in fallback mode
+    if (useLocalStorageFallback || uid === "demo_dhananjay") {
       const users: UserProfile[] = JSON.parse(localStorage.getItem("vayu_users") || "[]");
       return users.find((u) => u.uid === uid) || null;
     }

@@ -86,6 +86,14 @@ export const SEED_USERS: UserProfile[] = [
     subscribedZones: ["North Delhi", "Southeast Delhi", "East Delhi"],
   },
   {
+    uid: "demo_dhananjay",
+    role: "citizen",
+    displayName: "Dhananjay Narula",
+    phone: "+91 98765 43210",
+    trustScore: 95,
+    subscribedZones: ["North Delhi", "Southeast Delhi"],
+  },
+  {
     uid: "citizen_aarav",
     role: "citizen",
     displayName: "Aarav Sharma",
@@ -100,8 +108,8 @@ export const SEED_REPORTS: CitizenReport[] = [
   // Bhalswa Landfill (North Delhi)
   {
     id: "report_bhalswa_1",
-    reporterUid: "citizen_aarav",
-    reporterName: "Aarav Sharma",
+    reporterUid: "demo_dhananjay",
+    reporterName: "Dhananjay Narula",
     photoURL: GARBAGE_FIRE_IMAGE,
     geopoint: { latitude: 28.7415, longitude: 77.1625 },
     capturedAt: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(), // 3h ago
@@ -113,7 +121,7 @@ export const SEED_REPORTS: CitizenReport[] = [
       shortDescription: "Thick toxic smoke column from municipal solid waste.",
     },
     status: "clustered",
-    trustWeight: 0.85,
+    trustWeight: 0.95,
   },
   {
     id: "report_bhalswa_2",
@@ -170,8 +178,8 @@ export const SEED_REPORTS: CitizenReport[] = [
   // Anand Vihar (East Delhi)
   {
     id: "report_anand_vihar_1",
-    reporterUid: "citizen_rahul",
-    reporterName: "Rahul Gupta",
+    reporterUid: "demo_dhananjay",
+    reporterName: "Dhananjay Narula",
     photoURL: TRAFFIC_HAZE_IMAGE,
     geopoint: { latitude: 28.6482, longitude: 77.3150 },
     capturedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), // 2h ago
@@ -183,7 +191,7 @@ export const SEED_REPORTS: CitizenReport[] = [
       shortDescription: "Suspended road dust and heavy diesel particulates.",
     },
     status: "clustered",
-    trustWeight: 0.80,
+    trustWeight: 0.95,
   },
   {
     id: "report_anand_vihar_2",

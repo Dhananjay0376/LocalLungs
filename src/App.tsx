@@ -9,6 +9,9 @@ import { Hotspot, CitizenReport, SensorReading, SatelliteHit, Alert } from "./ty
 import MapContainer from "./components/MapContainer";
 import CitizenPortal from "./components/CitizenPortal";
 import MunicipalDashboard from "./components/MunicipalDashboard";
+import AuthModal from "./components/AuthModal";
+import { auth } from "./firebase";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 import { Radio, Users, ShieldAlert, Sparkles, RefreshCw, Layers } from "lucide-react";
 
 export default function App() {
@@ -26,13 +29,26 @@ export default function App() {
   const [activeExperience, setActiveExperience] = useState<"citizen" | "municipal">("citizen");
 
   // Authentication State
-  const [currentUser, setCurrentUser] = useState<any | null>(null);
+  const DEMO_USER = {
+    uid: "demo_dhananjay",
+    role: "citizen" as const,
+    displayName: "Dhananjay Narula",
+    phone: "+91 98765 43210",
+    trustScore: 95,
+    subscribedZones: ["North Delhi", "Southeast Delhi"],
+  };
+
+  const [currentUser, setCurrentUser] = useState<any | null>(DEMO_USER);
 
   // Selected Hotspot from Map or List
   const [selectedHotspot, setSelectedHotspot] = useState<Hotspot | null>(null);
 
   // Mobile tab state to toggle between map and details on smaller devices
   const [mobileTab, setMobileTab] = useState<"map" | "panel">("map");
+
+  // Authentication Dialog State
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isExplicitLogout, setIsExplicitLogout] = useState(false);
 
   // Initialize and Fetch
   const refreshAllData = async () => {
@@ -61,39 +77,63 @@ export default function App() {
   };
 
   useEffect(() => {
+    // Clear explicit logout flag on fresh page load to ensure demo user is logged in by default
+    localStorage.removeItem("explicit_logout");
     refreshAllData();
+
+    // Listen for Firebase Auth state changes
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (firebaseUser) {
+        localStorage.removeItem("explicit_logout");
+        try {
+          const profile = await DbService.getUserProfile(firebaseUser.uid);
+          if (profile) {
+            setCurrentUser(profile);
+            // Auto switch active experience if user role calls for it
+            if (profile.role === "municipal_official") {
+              setActiveExperience("municipal");
+            } else {
+              setActiveExperience("citizen");
+            }
+          } else {
+            // Fallback for newly created users where profile might load with latency
+            setCurrentUser({
+              uid: firebaseUser.uid,
+              role: "citizen",
+              displayName: firebaseUser.displayName || firebaseUser.email?.split("@")[0] || "Citizen Contributor",
+              phone: "+91 99999 99999",
+              trustScore: 70,
+              subscribedZones: ["North Delhi"],
+            });
+            setActiveExperience("citizen");
+          }
+        } catch (e) {
+          console.error("Failed retrieving user profile:", e);
+        }
+      } else {
+        const isExplicit = localStorage.getItem("explicit_logout") === "true";
+        setCurrentUser(isExplicit ? null : DEMO_USER);
+        setActiveExperience("citizen");
+      }
+    });
+
+    return () => unsubscribe();
   }, []);
 
-  // Handle mock logins
-  const handleLogin = (role: "citizen" | "municipal_official") => {
-    if (role === "municipal_official") {
-      const muniUser = {
-        uid: "official_sandeep",
-        role: "municipal_official",
-        displayName: "Dr. Sandeep Kumar",
-        phone: "+91 98765 43210",
-        trustScore: 100,
-        subscribedZones: ["North Delhi", "Southeast Delhi", "East Delhi"],
-      };
-      setCurrentUser(muniUser);
-      setActiveExperience("municipal");
-    } else {
-      const citizenUser = {
-        uid: "citizen_aarav",
-        role: "citizen",
-        displayName: "Aarav Sharma",
-        phone: "+91 91234 56789",
-        trustScore: 85,
-        subscribedZones: ["North Delhi"],
-      };
-      setCurrentUser(citizenUser);
-      setActiveExperience("citizen");
-    }
+  // Handle Logins by displaying the modal
+  const handleLogin = (role?: "citizen" | "municipal_official") => {
+    setIsAuthModalOpen(true);
   };
 
-  const handleLogout = () => {
-    setCurrentUser(null);
-    setActiveExperience("citizen");
+  const handleLogout = async () => {
+    try {
+      localStorage.setItem("explicit_logout", "true");
+      await signOut(auth);
+      setCurrentUser(null);
+      setActiveExperience("citizen");
+    } catch (e) {
+      console.error("Sign out failed:", e);
+    }
   };
 
   // Hotspot selection callback
@@ -357,6 +397,19 @@ export default function App() {
           </div>
         )}
       </main>
+
+      <AuthModal 
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        onSuccess={(profile) => {
+          setCurrentUser(profile);
+          if (profile.role === "municipal_official") {
+            setActiveExperience("municipal");
+          } else {
+            setActiveExperience("citizen");
+          }
+        }}
+      />
     </div>
   );
 }

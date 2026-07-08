@@ -1,0 +1,130 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Information about a user (citizen or official)",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "role": { "type": "string", "enum": ["citizen", "municipal_official"] },
+        "displayName": { "type": "string" },
+        "phone": { "type": "string" },
+        "trustScore": { "type": "number" },
+        "subscribedZones": { "type": "array" }
+      },
+      "required": ["uid", "role", "displayName", "phone", "trustScore", "subscribedZones"]
+    },
+    "CitizenReport": {
+      "title": "CitizenReport",
+      "description": "A report submitted by a citizen about an air quality event",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "reporterUid": { "type": "string" },
+        "reporterName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "geopoint": { "type": "object" },
+        "capturedAt": { "type": "string" },
+        "caption": { "type": "string" },
+        "aiClassification": { "type": "object" },
+        "status": { "type": "string", "enum": ["received", "clustered", "actioned"] },
+        "trustWeight": { "type": "number" }
+      },
+      "required": ["id", "reporterUid", "photoURL", "geopoint", "capturedAt", "aiClassification", "status", "trustWeight"]
+    },
+    "SensorReading": {
+      "title": "SensorReading",
+      "description": "Ground station sensor reading",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "source": { "type": "string" },
+        "stationId": { "type": "string" },
+        "stationName": { "type": "string" },
+        "geopoint": { "type": "object" },
+        "pollutant": { "type": "string" },
+        "value": { "type": "number" },
+        "unit": { "type": "string" },
+        "recordedAt": { "type": "string" },
+        "isMock": { "type": "boolean" }
+      },
+      "required": ["id", "source", "stationId", "geopoint", "pollutant", "value", "unit", "recordedAt", "isMock"]
+    },
+    "SatelliteHit": {
+      "title": "SatelliteHit",
+      "description": "Thermal or gas plume detection from satellite",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "source": { "type": "string" },
+        "geopoint": { "type": "object" },
+        "confidence": { "type": "number" },
+        "detectedAt": { "type": "string" },
+        "type": { "type": "string" },
+        "isMock": { "type": "boolean" }
+      },
+      "required": ["id", "source", "geopoint", "confidence", "detectedAt", "type", "isMock"]
+    },
+    "Hotspot": {
+      "title": "Hotspot",
+      "description": "An identified geographical high-pollution cluster of signals",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "center": { "type": "object" },
+        "radiusMeters": { "type": "number" },
+        "severityScore": { "type": "number" },
+        "confidenceScore": { "type": "number" },
+        "primaryCategory": { "type": "string" },
+        "contributingSignals": { "type": "object" },
+        "forecast24h": { "type": "array" },
+        "status": { "type": "string", "enum": ["new", "acknowledged", "dispatched", "resolved"] },
+        "suggestedAction": { "type": "string" },
+        "plainLanguageBriefing": { "type": "string" },
+        "firstDetectedAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "center", "radiusMeters", "severityScore", "confidenceScore", "primaryCategory", "contributingSignals", "forecast24h", "status", "suggestedAction", "plainLanguageBriefing", "firstDetectedAt", "updatedAt"]
+    },
+    "Alert": {
+      "title": "Alert",
+      "description": "Dispatched emergency alert context",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "hotspotId": { "type": "string" },
+        "channel": { "type": "string" },
+        "recipient": { "type": "string" },
+        "sentAt": { "type": "string" },
+        "deliveryStatus": { "type": "string" }
+      },
+      "required": ["id", "hotspotId", "channel", "recipient", "sentAt", "deliveryStatus"]
+    }
+  },
+  "firestore": {
+    "users/{uid}": {
+      "schema": "UserProfile",
+      "description": "User profile collection"
+    },
+    "reports/{id}": {
+      "schema": "CitizenReport",
+      "description": "Citizen pollution reports"
+    },
+    "sensorReadings/{id}": {
+      "schema": "SensorReading",
+      "description": "Sensor reading stations"
+    },
+    "satelliteHits/{id}": {
+      "schema": "SatelliteHit",
+      "description": "Satellite thermal detections"
+    },
+    "hotspots/{id}": {
+      "schema": "Hotspot",
+      "description": "Atmospheric high-pollution hotspots"
+    },
+    "alerts/{id}": {
+      "schema": "Alert",
+      "description": "Incident dispatcher alerts"
+    }
+  }
+}

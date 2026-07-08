@@ -408,6 +408,60 @@ export default function CitizenPortal({
     );
   };
 
+  const [showLiveNearbyMap, setShowLiveNearbyMap] = useState(false);
+
+  // Mini Map Effect
+  useEffect(() => {
+    if (!showLiveNearbyMap) return;
+
+    const timer = setTimeout(() => {
+      const container = document.getElementById("citizen-mini-map");
+      if (!container) return;
+
+      const centerLat = gpsCoordinates ? gpsCoordinates.latitude : fallbackLocation.lat;
+      const centerLng = gpsCoordinates ? gpsCoordinates.longitude : fallbackLocation.lng;
+
+      const miniMap = L.map(container, {
+        center: [centerLat, centerLng],
+        zoom: 13,
+        zoomControl: false,
+        attributionControl: false,
+      });
+
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+        maxZoom: 20,
+      }).addTo(miniMap);
+
+      // Add a marker for user's location
+      const userIcon = L.divIcon({
+        html: `<div class="relative w-4 h-4 bg-accent rounded-full border border-white animate-pulse"></div>`,
+        iconSize: [16, 16],
+      });
+      L.marker([centerLat, centerLng], { icon: userIcon }).addTo(miniMap);
+
+      // Add circle shades for nearby pollution hotspots
+      hotspots.forEach((h) => {
+        let color = "#5FBF7A"; // Low / Green
+        if (h.severityScore > 80) color = "#EF4444"; // Severe / Red
+        else if (h.severityScore > 50) color = "#F97316"; // High / Orange
+        else if (h.severityScore > 30) color = "#EAB308"; // Moderate / Yellow
+
+        L.circle([h.center.latitude, h.center.longitude], {
+          color: color,
+          fillColor: color,
+          fillOpacity: 0.25,
+          radius: h.radiusMeters,
+          stroke: true,
+          weight: 1.5,
+        }).addTo(miniMap).bindTooltip(`AQI: ${Math.round(h.severityScore * 3.5)} (${h.primaryCategory.replace("_", " ")})`);
+      });
+
+      miniMap.setView([centerLat, centerLng], 13);
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, [showLiveNearbyMap, gpsCoordinates, fallbackLocation, hotspots]);
+
   return (
     <div className="flex flex-col h-full bg-void font-sans select-none overflow-hidden">
       
@@ -520,7 +574,7 @@ export default function CitizenPortal({
                   
                   <div className="flex items-center justify-center gap-3">
                     <span 
-                      className="text-5xl font-extrabold font-mono tracking-tighter"
+                      className="text-8xl font-black font-mono tracking-tighter"
                       style={{ 
                         color: aqiLevel.color,
                         textShadow: `0 0 20px ${aqiLevel.color}40`
@@ -532,43 +586,75 @@ export default function CitizenPortal({
                       <span className="text-xs font-mono font-bold uppercase px-2 py-0.5 rounded bg-surface/80 border border-border-warm" style={{ color: aqiLevel.color }}>
                         {aqiLevel.label}
                       </span>
-                      <p className="text-[9px] text-text-muted mt-1 font-mono uppercase">Avg Local Station Data</p>
                     </div>
                   </div>
 
-                  <p className="text-xs text-text-primary max-w-sm mx-auto leading-relaxed">
-                    "Pollution hides in the gaps between sensors. LocalLungs finds it first."
-                  </p>
+                  <div className="flex flex-col items-center justify-center gap-3 pt-2">
+                    <div className="flex items-center justify-center gap-3">
+                      <button
+                        id="hero-report-btn"
+                        onClick={() => {
+                          if (!currentUser) {
+                            onLogin("citizen");
+                          } else {
+                            setActiveTab("report");
+                            setReportStep(1);
+                          }
+                        }}
+                        className="px-4 py-2 bg-accent hover:brightness-110 text-void font-bold text-xs rounded-xl uppercase tracking-widest transition-all shadow-lg flex items-center gap-1.5"
+                      >
+                        <Camera className="w-3.5 h-3.5" />
+                        <span>Report</span>
+                      </button>
+                      <button
+                        id="hero-map-btn"
+                        onClick={() => {
+                          setShowLiveNearbyMap(!showLiveNearbyMap);
+                        }}
+                        className={`px-4 py-2 hover:bg-surface-raised border border-border-warm font-bold text-xs rounded-xl uppercase tracking-widest transition-all flex items-center gap-1.5 ${
+                          showLiveNearbyMap ? "bg-accent/20 border-accent text-accent" : "bg-surface text-text-primary"
+                        }`}
+                      >
+                        <MapPin className="w-3.5 h-3.5" />
+                        <span>Live Map</span>
+                      </button>
+                    </div>
 
-                  <div className="flex items-center justify-center gap-3 pt-2">
-                    <button
-                      id="hero-report-btn"
-                      onClick={() => {
-                        if (!currentUser) {
-                          onLogin("citizen");
-                        } else {
-                          setActiveTab("report");
-                          setReportStep(1);
-                        }
-                      }}
-                      className="px-4 py-2 bg-accent hover:brightness-110 text-void font-bold text-xs rounded-xl uppercase tracking-widest transition-all shadow-lg"
-                    >
-                      Report What You See
-                    </button>
-                    <button
-                      id="hero-map-btn"
-                      onClick={() => {
-                        // Action to indicate live map is already displayed to the left
-                        const element = document.getElementById("vayu-leaflet-map");
-                        if (element) {
-                          element.classList.add("ring-2", "ring-accent", "duration-500");
-                          setTimeout(() => element.classList.remove("ring-2", "ring-accent"), 1500);
-                        }
-                      }}
-                      className="px-4 py-2 bg-surface hover:bg-surface-raised border border-border-warm text-text-primary font-bold text-xs rounded-xl uppercase tracking-widest transition-all"
-                    >
-                      View Live Map
-                    </button>
+                    {showLiveNearbyMap && (
+                      <div className="w-full mt-4 border border-border-warm rounded-xl overflow-hidden bg-void p-3 space-y-2 text-left animate-fade-in">
+                        <div className="flex items-center justify-between px-1">
+                          <span className="text-[10px] text-accent font-mono uppercase font-bold flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-accent animate-ping" /> Nearby Pollution Heatmap
+                          </span>
+                          <span className="text-[9px] text-text-muted font-mono uppercase">
+                            Location: {gpsCoordinates ? "GPS Verified" : fallbackLocation.name.split(",")[0]}
+                          </span>
+                        </div>
+                        <div className="relative aspect-video w-full rounded-lg overflow-hidden border border-border-warm/60">
+                          <div id="citizen-mini-map" className="w-full h-full" style={{ minHeight: "185px" }} />
+                        </div>
+                        
+                        {/* Scale / Legend for shades */}
+                        <div className="flex items-center justify-between px-1 pt-1 text-[9px] font-mono text-text-muted border-t border-border-warm/30">
+                          <div className="flex items-center gap-1">
+                            <span className="w-2.5 h-2.5 rounded bg-[#5FBF7A]" />
+                            <span>Low</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <span className="w-2.5 h-2.5 rounded bg-[#EAB308]" />
+                            <span>Moderate</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <span className="w-2.5 h-2.5 rounded bg-[#F97316]" />
+                            <span>High</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <span className="w-2.5 h-2.5 rounded bg-[#EF4444] animate-pulse" />
+                            <span>Severe</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

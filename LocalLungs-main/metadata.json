@@ -1,0 +1,10 @@
+{
+  "name": "LocalLungs",
+  "description": "LocalLungs is a neighborhood-level pollution hotspot detection and alert system for Indian municipal bodies, fusing citizen reports, sensor readings, and satellite signals.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

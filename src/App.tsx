@@ -10,6 +10,7 @@ import MapContainer from "./components/MapContainer";
 import CitizenPortal from "./components/CitizenPortal";
 import MunicipalDashboard from "./components/MunicipalDashboard";
 import AuthModal from "./components/AuthModal";
+import WelcomeLanding from "./components/WelcomeLanding";
 import { auth } from "./firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { Radio, Users, ShieldAlert, Sparkles, RefreshCw, Layers } from "lucide-react";
@@ -38,7 +39,10 @@ export default function App() {
     subscribedZones: ["North Delhi", "Southeast Delhi"],
   };
 
-  const [currentUser, setCurrentUser] = useState<any | null>(DEMO_USER);
+  const [currentUser, setCurrentUser] = useState<any | null>(null);
+  const [isSessionStarted, setIsSessionStarted] = useState(false);
+  const [citizenViewMode, setCitizenViewMode] = useState<"map" | "portal">("map");
+  const [isMainMenuOpen, setIsMainMenuOpen] = useState(false);
 
   // Selected Hotspot from Map or List
   const [selectedHotspot, setSelectedHotspot] = useState<Hotspot | null>(null);
@@ -89,6 +93,7 @@ export default function App() {
           const profile = await DbService.getUserProfile(firebaseUser.uid);
           if (profile) {
             setCurrentUser(profile);
+            setIsSessionStarted(true);
             // Auto switch active experience if user role calls for it
             if (profile.role === "municipal_official") {
               setActiveExperience("municipal");
@@ -105,15 +110,15 @@ export default function App() {
               trustScore: 70,
               subscribedZones: ["North Delhi"],
             });
+            setIsSessionStarted(true);
             setActiveExperience("citizen");
           }
         } catch (e) {
           console.error("Failed retrieving user profile:", e);
         }
       } else {
-        const isExplicit = localStorage.getItem("explicit_logout") === "true";
-        setCurrentUser(isExplicit ? null : DEMO_USER);
-        setActiveExperience("citizen");
+        setCurrentUser(null);
+        setIsSessionStarted(false);
       }
     });
 
@@ -130,6 +135,7 @@ export default function App() {
       localStorage.setItem("explicit_logout", "true");
       await signOut(auth);
       setCurrentUser(null);
+      setIsSessionStarted(false);
       setActiveExperience("citizen");
     } catch (e) {
       console.error("Sign out failed:", e);
@@ -141,12 +147,66 @@ export default function App() {
     setSelectedHotspot(hotspot);
   };
 
+  if (!isSessionStarted) {
+    return (
+      <WelcomeLanding
+        onSignIn={(user, experience) => {
+          setCurrentUser(user);
+          setActiveExperience(experience);
+          setIsSessionStarted(true);
+        }}
+      />
+    );
+  }
+
   return (
     <div className="flex flex-col h-screen w-screen bg-void text-text-primary overflow-hidden font-sans">
       
       {/* TOP INSTRUMENT CONTROL RAIL (Unified Header) */}
       <header className="px-4 py-3 bg-surface border-b border-border-warm flex flex-col md:flex-row items-center justify-between gap-3 shrink-0 z-20 shadow-xl">
         <div className="flex items-center gap-3 w-full md:w-auto">
+          {activeExperience === "citizen" && (
+            <div className="relative">
+              <button
+                id="main-menu-btn"
+                onClick={() => setIsMainMenuOpen(!isMainMenuOpen)}
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-raised border border-border-warm rounded-lg text-xs font-semibold hover:text-accent transition-all cursor-pointer"
+              >
+                <span>☰ Main Menu</span>
+              </button>
+              
+              {isMainMenuOpen && (
+                <div className="absolute left-0 mt-2 w-48 rounded-xl bg-surface border border-border-warm shadow-2xl z-50 p-2 space-y-1">
+                  <button
+                    onClick={() => {
+                      setCitizenViewMode("map");
+                      setIsMainMenuOpen(false);
+                    }}
+                    className={`w-full flex items-center gap-2 px-3 py-2 text-left text-xs rounded-lg transition-colors font-medium ${
+                      citizenViewMode === "map"
+                        ? "bg-accent/10 text-accent border border-accent/20"
+                        : "text-text-muted hover:bg-surface-raised hover:text-text-primary border border-transparent"
+                    }`}
+                  >
+                    🗺️ Atmospheric Map
+                  </button>
+                  <button
+                    onClick={() => {
+                      setCitizenViewMode("portal");
+                      setIsMainMenuOpen(false);
+                    }}
+                    className={`w-full flex items-center gap-2 px-3 py-2 text-left text-xs rounded-lg transition-colors font-medium ${
+                      citizenViewMode === "portal"
+                        ? "bg-accent/10 text-accent border border-accent/20"
+                        : "text-text-muted hover:bg-surface-raised hover:text-text-primary border border-transparent"
+                    }`}
+                  >
+                    👤 Citizen Portal
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
           <div className="w-8 h-8 rounded-lg bg-accent/15 border border-accent/30 flex items-center justify-center text-accent">
             <Radio className="w-5 h-5 animate-pulse" />
           </div>
@@ -321,63 +381,35 @@ export default function App() {
             </div>
           </div>
         ) : activeExperience === "citizen" ? (
-          <div className="flex-1 overflow-hidden flex flex-col lg:grid lg:grid-cols-12">
-            {/* MOBILE VIEW TOGGLE - visible only on screens < lg */}
-            <div className="lg:hidden flex border-b border-border-warm bg-surface/95 backdrop-blur-md z-10 shrink-0">
-              <button
-                onClick={() => setMobileTab("map")}
-                className={`flex-1 py-3 text-center text-xs font-bold tracking-wider uppercase transition-all border-r border-border-warm ${
-                  mobileTab === "map"
-                    ? "text-accent border-b-2 border-b-accent bg-surface-raised/40"
-                    : "text-text-muted hover:text-text-primary"
-                }`}
-              >
-                Atmospheric Map
-              </button>
-              <button
-                onClick={() => setMobileTab("panel")}
-                className={`flex-1 py-3 text-center text-xs font-bold tracking-wider uppercase transition-all ${
-                  mobileTab === "panel"
-                    ? "text-accent border-b-2 border-b-accent bg-surface-raised/40"
-                    : "text-text-muted hover:text-text-primary"
-                }`}
-              >
-                Citizen Portal
-              </button>
-            </div>
-
-            {/* LEFT STAGE: INTERACTIVE MAP (7 Columns on large screen) */}
-            <section className={`lg:col-span-7 h-full p-3 relative ${
-              mobileTab === "map" ? "flex-1 flex flex-col" : "hidden lg:flex lg:flex-col"
-            }`}>
-              <div className="flex-1 min-h-0">
-                <MapContainer
+          <div className="flex-1 overflow-hidden flex flex-col h-full">
+            {citizenViewMode === "map" ? (
+              <section className="flex-1 h-full p-3 relative flex flex-col animate-fade-in">
+                <div className="flex-1 min-h-0">
+                  <MapContainer
+                    hotspots={hotspots}
+                    selectedHotspot={selectedHotspot}
+                    onSelectHotspot={handleSelectHotspot}
+                    sensorReadings={sensorReadings}
+                    satelliteHits={satelliteHits}
+                    reports={reports}
+                  />
+                </div>
+              </section>
+            ) : (
+              <section className="flex-1 h-full flex flex-col bg-surface/30 backdrop-blur-sm relative overflow-hidden animate-fade-in">
+                <CitizenPortal
                   hotspots={hotspots}
+                  reports={reports}
                   selectedHotspot={selectedHotspot}
                   onSelectHotspot={handleSelectHotspot}
-                  sensorReadings={sensorReadings}
-                  satelliteHits={satelliteHits}
-                  reports={reports}
+                  currentUser={currentUser}
+                  onLogin={handleLogin}
+                  onLogout={handleLogout}
+                  onRefreshData={refreshAllData}
+                  onUpdateUser={setCurrentUser}
                 />
-              </div>
-            </section>
-
-            {/* RIGHT STAGE: CONTEXT ACTIVE EXPERIENCE PANEL (5 Columns on large screen) */}
-            <section className={`lg:col-span-5 h-full border-t lg:border-t-0 lg:border-l border-border-warm flex flex-col bg-surface/30 backdrop-blur-sm relative overflow-hidden ${
-              mobileTab === "panel" ? "flex-1" : "hidden lg:flex"
-            }`}>
-              <CitizenPortal
-                hotspots={hotspots}
-                reports={reports}
-                selectedHotspot={selectedHotspot}
-                onSelectHotspot={handleSelectHotspot}
-                currentUser={currentUser}
-                onLogin={handleLogin}
-                onLogout={handleLogout}
-                onRefreshData={refreshAllData}
-                onUpdateUser={setCurrentUser}
-              />
-            </section>
+              </section>
+            )}
           </div>
         ) : (
           <div className="flex-1 overflow-hidden h-full">

@@ -1,0 +1,170 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --color-void: #15110D;
+  --color-surface: rgba(29, 24, 18, 0.85);
+  --color-surface-raised: #26201A;
+  --color-border-warm: rgba(242,231,215,0.08);
+  --color-text-primary: #F2ECE3;
+  --color-text-muted: #8C8375;
+  --color-accent: #4FA8D8;
+  --color-aqi-poor: #F0924A;
+  --color-aqi-severe: #8A1F3B;
+  --color-fire-primary: #C1440E;
+  --color-industrial-primary: #8A3FA6;
+}
+
+@layer base {
+  :root {
+    --void: #15110D;
+    --surface: rgba(29, 24, 18, 0.85);
+    --surface-raised: #26201A;
+    --border-warm: rgba(242, 231, 215, 0.08);
+    --text-primary: #F2ECE3;
+    --text-muted: #8C8375;
+    --accent: #4FA8D8;
+    --aqi-poor: #F0924A;
+    --aqi-severe: #8A1F3B;
+    --fire-primary: #C1440E;
+    --industrial-primary: #8A3FA6;
+  }
+
+  body {
+    background-color: var(--void);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  /* Custom scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--void);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--surface-raised);
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+  }
+}
+
+/* Skeleton shimmer animation */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #1D1812 25%, #26201A 50%, #1D1812 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite linear;
+}
+
+/* Hotspot pulse animations */
+@keyframes bloom-pulse-slow {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.65;
+  }
+}
+
+@keyframes bloom-pulse-fast {
+  0%, 100% {
+    transform: scale(0.9);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.85;
+  }
+}
+
+.pulse-bloom-slow {
+  animation: bloom-pulse-slow 2.4s ease-in-out infinite;
+}
+
+.pulse-bloom-fast {
+  animation: bloom-pulse-fast 1.2s ease-in-out infinite;
+}
+
+/* Leaflet dark theme map overrides */
+.leaflet-container {
+  background-color: #15110D !important;
+  font-family: inherit;
+}
+
+.leaflet-bar {
+  border: 1px solid rgba(242, 231, 215, 0.08) !important;
+  box-shadow: none !important;
+}
+
+.leaflet-bar a {
+  background-color: #1D1812 !important;
+  color: #F2ECE3 !important;
+  border-bottom: 1px solid rgba(242, 231, 215, 0.08) !important;
+}
+
+.leaflet-bar a:hover {
+  background-color: #26201A !important;
+  color: #4FA8D8 !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background-color: #1D1812 !important;
+  color: #F2ECE3 !important;
+  border: 1px solid rgba(242, 231, 215, 0.08) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5) !important;
+}
+
+.leaflet-popup-tip {
+  background-color: #1D1812 !important;
+  border: 1px solid rgba(242, 231, 215, 0.08) !important;
+}
+
+.leaflet-popup-close-button {
+  color: #8C8375 !important;
+}
+
+.leaflet-popup-close-button:hover {
+  color: #F2ECE3 !important;
+}
+
+/* Elegant Dark Custom Glass and Blooms */
+.glass {
+  background: rgba(29, 24, 18, 0.85);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(242, 231, 215, 0.08);
+}
+
+.mono {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+.bloom-fire {
+  background: radial-gradient(circle, rgba(193, 68, 14, 0.4) 0%, transparent 70%);
+}
+
+.bloom-industrial {
+  background: radial-gradient(circle, rgba(138, 63, 166, 0.4) 0%, transparent 70%);
+}
+
